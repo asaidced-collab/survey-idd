@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>استطلاع للرأي حول الإعاقة الذهنية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f4; --card:#ffffff; --ink:#1f2933; --muted:#6b7280;
+    --line:#e2e6ea; --accent:#1f6f78; --accent-soft:#e6f1f2;
+    --danger:#9b1c1c; --shadow:0 1px 3px rgba(20,30,40,.07),0 6px 20px rgba(20,30,40,.05);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+    font-size:17px;line-height:1.7;-webkit-text-size-adjust:100%}
+  #bar{position:fixed;top:0;right:0;left:0;height:5px;background:#dfe4e8;z-index:50;display:none}
+  #bar > i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s ease;border-radius:0 3px 3px 0}
+  #pct{position:fixed;top:7px;left:12px;font-size:12px;color:var(--muted);z-index:50;background:var(--bg);padding:0 6px;border-radius:8px;display:none}
+  .wrap{max-width:680px;margin:0 auto;padding:34px 16px 140px}
+  .intro{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 20px;box-shadow:var(--shadow)}
+  .intro h1{font-size:20px;margin:0 0 14px;line-height:1.5}
+  .intro p{margin:11px 0;color:#374151;font-size:15.5px}
+  .danger{color:var(--danger);font-weight:700}
+  .strong{font-weight:700;color:#0f1b22}
+  .mail{direction:ltr;display:inline-block;color:var(--accent);font-weight:500}
+  .consent-actions{margin-top:22px;display:flex;flex-direction:column;gap:11px}
+  .shead{margin:30px 2px 14px;padding-bottom:8px}
+  .shead h2{font-size:16px;margin:0 0 6px;color:var(--accent);font-weight:700}
+  .shead p{margin:0;font-size:14.5px;color:#4b5563;line-height:1.65}
+  .divider{height:1px;background:var(--line);margin:22px 10px 8px;border:none}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 17px 14px;box-shadow:var(--shadow);margin:14px 0;scroll-margin-top:80px;
+    transition:border-color .2s,box-shadow .2s}
+  .q.answered{border-color:#cfe3e4}
+  .q.missing{border-color:var(--danger);box-shadow:0 0 0 3px rgba(155,28,28,.10)}
+  .q .qt{font-size:16.5px;font-weight:500;margin-bottom:13px;line-height:1.6}
+  .hl{color:var(--danger);font-weight:700}
+  .help{display:block;font-size:13.5px;color:var(--muted);margin-top:5px;font-weight:400}
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{display:flex;align-items:center;gap:11px;min-height:50px;padding:11px 14px;
+    border:1.5px solid var(--line);border-radius:11px;cursor:pointer;background:#fcfdfd;
+    transition:background .15s,border-color .15s,transform .05s;user-select:none}
+  .opt:active{transform:scale(.995)}
+  .opt .dot{flex:0 0 22px;height:22px;border:2px solid #c2cad1;border-radius:50%;position:relative;transition:border-color .15s}
+  .opt.sq .dot{border-radius:6px}
+  .opt .dot::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .15s}
+  .opt.sq .dot::after{border-radius:2px}
+  .opt .lbl{font-size:15.5px}
+  .opt.sel{background:var(--accent-soft);border-color:var(--accent)}
+  .opt.sel .dot{border-color:var(--accent);background:var(--accent)}
+  .opt.sel .dot::after{transform:scale(1)}
+  .opt.sel .lbl{font-weight:700;color:#13474d}
+  .opt.disabled{opacity:.42;pointer-events:none}
+  @keyframes flashfix{0%{background:#fff4d6;border-color:#e0b84d}100%{background:#fcfdfd;border-color:var(--line)}}
+  .opt.flash{animation:flashfix .9s ease}
+  input[type=text]{width:100%;padding:13px 14px;font:inherit;border:1.5px solid var(--line);border-radius:11px;background:#fcfdfd}
+  input:focus{outline:none;border-color:var(--accent);background:#fff}
+  .err{color:var(--danger);font-size:13.5px;margin-top:7px;display:none}
+  .err.show{display:block}
+  .otherbox{margin-top:9px;display:none}
+  .otherbox.show{display:block}
+  .actions{margin-top:26px}
+  button.send{width:100%;padding:16px;font:inherit;font-weight:700;font-size:17px;color:#fff;background:var(--accent);border:none;border-radius:13px;cursor:pointer;box-shadow:var(--shadow)}
+  button.ghost{width:100%;padding:14px;font:inherit;font-weight:500;font-size:15.5px;color:var(--muted);background:transparent;border:1.5px solid var(--line);border-radius:13px;cursor:pointer}
+  button.send:active,button.ghost:active{transform:translateY(1px)}
+  .note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:12px}
+  .tick{width:64px;height:64px;border-radius:50%;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+  .tick svg{width:32px;height:32px;stroke:var(--accent)}
+  .center{text-align:center}
+  .hidden{display:none !important}
+
+  .page{display:none}
+  .page.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .nav{display:flex;gap:10px;margin-top:24px}
+  .nav button{flex:1;padding:15px;font:inherit;font-weight:700;font-size:16px;border-radius:13px;cursor:pointer;border:none}
+  .nav .next{background:var(--accent);color:#fff;box-shadow:var(--shadow)}
+  .nav .prev{background:transparent;color:var(--muted);border:1.5px solid var(--line);flex:0 0 38%}
+  .nav button:active{transform:translateY(1px)}
+  @keyframes flashq{0%,100%{box-shadow:none;border-color:var(--line)}30%,70%{box-shadow:0 0 0 3px rgba(155,28,28,.14);border-color:var(--danger)}}
+  .q.flashq{animation:flashq 1s ease}
+  .toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:#3a2326;color:#fff;
+    font-size:14px;padding:11px 18px;border-radius:12px;box-shadow:var(--shadow);z-index:60;opacity:0;
+    transition:opacity .25s;pointer-events:none;max-width:90%}
+  .toast.show{opacity:1}
+  @media (max-width:420px){ body{font-size:16px} .wrap{padding:30px 12px 130px} }
+</style>
+</head>
+<body>
+<div id="bar"><i></i></div>
+<div id="pct">0%</div>
+
+<!-- شاشة الموافقة المستنيرة: نص التقديم الأصلي حرفياً -->
+<div id="consent" class="wrap">
+  <div class="intro">
+    <h1>استطلاع للرأي حول الإعاقة الذهنية </h1>
+    <p>الأستاذ (ة) المحترم (ة)، تحية طيبة:</p>
+    <p>عرف النظام التربوي المغربي في السنوات الأخيرة عدة تغيرات تخص موضوع التربية الدامجة والإعاقة، ورأي الأستاذ الممارس في القسم مهم في تقييم أثر هذه التغيرات.</p>
+    <p>في هذا البحث الجامعي، أسعى <em>بوصفي زميلاً ممارساً</em> إلى توثيق آرائنا نحن الأساتذة، وتقديم وجهة نظرنا في ما تشهده المنظومة التربوية من تغيرات.</p>
+    <p>مشاركتكم تطوعية، وجميع المعلومات سرية تماماً. <span class="danger">ولا توجد إجابات صحيحة ولا خاطئة؛ ما يهم هو أن تعبّروا بكل حرية عما يخطر ببالكم.</span> لن تستغرق المشاركة وقتا طويلا.</p>
+    <p>للتواصل مع الباحث، أو للحصول على معلومات إضافية عن البحث:<br><span class="mail">a.said.cd@uca.ac.ma</span></p>
+    <div class="consent-actions">
+      <button type="button" class="send" id="agree">أوافق على المشاركة</button>
+      <button type="button" class="ghost" id="decline">لا أوافق، شكراً</button>
+    </div>
+  </div>
+</div>
+
+<!-- شاشة الانسحاب -->
+<div id="declined" class="wrap hidden">
+  <div class="intro center">
+    <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></div>
+    <h2 style="margin:0 0 8px">شكراً لك</h2>
+    <p style="color:var(--muted)">نحترم اختيارك، ونشكر لك وقتك.</p>
+    <div style="margin-top:18px"><button type="button" class="ghost" id="back">العودة</button></div>
+  </div>
+</div>
+
+<!-- الاستمارة -->
+<div class="wrap formwrap hidden">
+  <form id="form" autocomplete="off"></form>
+  <div class="nav" id="nav">
+    <button type="button" class="prev" id="prevBtn">السابق</button>
+    <button type="button" class="next" id="nextBtn">التالي</button>
+  </div>
+</div>
+<div class="toast" id="toast">رجاءً أجب هذا السؤال للمتابعة</div>
+
+<!-- شاشة الشكر -->
+<div id="done" class="wrap hidden">
+  <div class="intro center">
+    <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+    <h2 style="margin:0 0 8px">شكراً جزيلاً على مساهمتك</h2>
+    <p style="color:var(--muted)">تم تسجيل إجاباتك بنجاح.</p>
+  </div>
+</div>
+
+<script>
+var SUBMIT_URL = "https://script.google.com/macros/s/AKfycbwBB4Fbb1kcdAtRl_WZ-d1B0tkT5uUpo35llCMAbR0iRdt-rZlYIbvkEyAHkGridIeE/exec";
+
+var SC_TIC   = [["لا، قطعاً",1],["بالأحرى لا",2],["بالأحرى نعم",3],["نعم، قطعاً",4]];
+var SC_FREQ  = [["أبدا",1],["نادراً",2],["أحياناً",3],["غالباً",4],["دائماً",5]];
+var SC_APPLY = [["لا تنطبق إطلاقًا",1],["لا تنطبق",2],["تنطبق إلى حد ما",3],["تنطبق",4],["تنطبق تمامًا",5]];
+var SC_YN5   = [["نعم، بالتأكيد",5],["نعم",4],["إلى حد ما",3],["لا",2],["لا، بالتأكيد",1]];
+
+var TIC = [
+ ['q01','هل الإعاقة الذهنية تستلزم دائماً وفي كل الحالات <span class="hl">رعايةً خاصة</span>؟'],
+ ['q02','هل الإعاقة الذهنية هي دائماً وفي كل الحالات <span class="hl">حالةٌ مرضية</span>؟'],
+ ['q03','هل الإعاقة الذهنية ترجع دائماً وفي كل الحالات إلى <span class="hl">خللٍ دماغي</span>؟'],
+ ['q04','هل الإعاقة الذهنية تقترن دائماً وفي كل الحالات بـ<span class="hl">صعوبة التواصل مع الآخرين</span>؟'],
+ ['q05','هل الإعاقة الذهنية تقترن دائماً وفي كل الحالات بـ<span class="hl">صعوبة الفهم والاستيعاب</span>؟'],
+ ['q06','هل الإعاقة الذهنية تقترن دائماً وفي كل الحالات بـ<span class="hl">ضعف الانتباه والتركيز</span>؟'],
+ ['q07','هل الإعاقة الذهنية هي دائماً وفي كل الحالات <span class="hl">قصورٌ ذهنيٌّ عام</span>؟'],
+ ['q08','هل الإعاقة الذهنية هي دائماً وفي كل الحالات <span class="hl">تأخّرٌ في النمو الذهني</span>؟'],
+ ['q09','هل الإعاقة الذهنية تقترن دائماً وفي كل الحالات بـ<span class="hl">صعوبة التعلم والتحصيل الدراسي</span>؟'],
+ ['q10','هل الإعاقة الذهنية تفرض دائماً وفي كل الحالات <span class="hl">عبئاً إضافياً على الأستاذ</span>؟'],
+ ['q11','هل الإعاقة الذهنية تستلزم دائماً وفي كل الحالات <span class="hl">تكييفاً بيداغوجياً خاصاً</span>؟'],
+ ['q12','هل الإعاقة الذهنية تستلزم دائماً وفي كل الحالات <span class="hl">تمدرساً في قسمٍ خاص منفصل</span>؟'],
+ ['q13','هل الإعاقة الذهنية تقترن دائماً وفي كل الحالات بـ<span class="hl">إعاقةٍ أخرى مصاحبة: جسدية أو حركية أو حسية</span>؟'],
+ ['q14','هل الإعاقة الذهنية تقترن دائماً وفي كل الحالات بـ<span class="hl">الحمق والجنون</span>؟'],
+ ['q15','هل الإعاقة الذهنية هي دائماً وفي كل الحالات <span class="hl">نوعٌ من التوحد</span>؟'],
+ ['q16','هل الإعاقة الذهنية تُثير دائماً وفي كل الحالات <span class="hl">الخوف من صاحبها</span>؟'],
+ ['q17','هل الإعاقة الذهنية تجعل صاحبها دائماً وفي كل الحالات <span class="hl">غير مسؤولٍ عن تصرفاته</span>؟'],
+ ['q18','هل الإعاقة الذهنية تجعل صاحبها دائماً وفي كل الحالات <span class="hl">معتمداً على غيره في حياته اليومية</span>؟'],
+ ['q19','هل الإعاقة الذهنية تقترن دائماً وفي كل الحالات بـ<span class="hl">وجود قدرات فعلية لدى صاحبها</span>؟'],
+ ['q20','هل الإعاقة الذهنية تقترن دائماً وفي كل الحالات بـ<span class="hl">فرط الحركة</span>؟'],
+ ['q21','هل الإعاقة الذهنية تُسبّب دائماً وفي كل الحالات <span class="hl">معاناةً لأسرة صاحبها</span>؟']
+];
+
+var PRAC1=['في مرحلة جمع المعطيات عن التلميذ، أحصر أسئلتي وملاحظاتي على الصعوبات التي يواجهها ومظاهر القصور لديه.',
+'أعتمد المشروع البيداغوجي الفردي (PPI) إطارًا لتنظيم التدخل التربوي مع التلميذ.',
+'أحدد في تخطيطي ما يشتغل عليه التلميذ داخل القسم وما يحتاج فيه إلى تعلمات داعمة.',
+'أجمع معطيات عن قدرات التلميذ وحاجاته من أكثر من مصدر، مثل الملاحظة الصفية أو الأسرة أو الوثائق المتاحة.',
+'عند التخطيط لعمل التلميذ، أستحضر إجراءات الدمج المعتمدة في المؤسسة.'];
+var PRAC2=['أجزّئ المهمة التعليمية المقدمة للتلميذ إلى خطوات صغيرة متدرجة.',
+'أستخدم كلمات بسيطة وجملاً قصيرة عند توجيه التعليمات إلى التلميذ.',
+'أستخدم وسائل ملموسة أو صورًا أو بطاقات في الشرح للتلميذ',
+'أقدّم التعليمات والأنشطة إلى التلميذ بالطريقة نفسها التي أعتمدها مع بقية زملائه.',
+'أربط التعلمات المقدمة للتلميذ بأمثلة أو مواقف من حياته اليومية.',
+'أقدّم نموذجا قصيرا للمهمة قبل أن أطلب من التلميذ إنجازها.',
+'أعتمد نظام التحفيز والمكافآت مع التلميذ (كلمات تشجيع، تصفيق، شارات...)'];
+var PRAC3=['في المراقبة المستمرة، أعدل طبيعة الأسئلة وزمن الإنجاز بحسب حاجات التلميذ وقدراته.',
+'أقارن نتائج التلميذ بنتائج بقية زملائه في القسم كي أحدد درجة تقدمه.',
+'بعد التقويم، أدوّن ما تحقق من الأهداف الفردية للتلميذ والصعوبات التي ظهرت.',
+'بعد التقويم، أحدد أنشطة دعم أو معالجة مناسبة للصعوبات التي ظهرت لدى التلميذ.',
+'أنسّق مع المتدخّلين المتخصّصين المتاحين (أستاذ (ة) قاعة موارد، مختصّ، مفتش..) في تكييف إجراءات التقويم',
+'أتقاسم مع الأسرة ملاحظة محددة عن تقدم التلميذ أو صعوبة ظهرت لديه.'];
+var PRAC4=['في تعاملي مع التلميذ، أحافظ على ترتيب واضح ومتكرر لأنشطة الحصة.',
+'أخصص للتلميذ مكانا منفصلا عن جماعة القسم في أثناء أغلب أنشطة الحصة.',
+'عند تنظيم عمل ثنائي أو جماعي، أُسنِد للتلميذ مهمة محددة ينجزها مع زميل أو أكثر.',
+'أنظم أنشطة صفية بسيطة للتعريف بالإعاقة والحد من الوصم أو السخرية.',
+'أشرك التلميذ في بعض أنشطة الحياة المدرسية.'];
+var JUDGE=['عندما أختار ممارسة تربوية دامجة بعينها، أستطيع أن أشرح للآخرين (زملاء، أصدقاء، أولياء أمور...) الأسس التربوية التي يستند إليها اختياري هذا (أي، لماذا اخترت هذه الممارسة دون غيرها).',
+'أرى أن الممارسات التربوية الدامجة تندرج ضمن مسار تربوي يوصل التلميذ إلى الأهداف المرجوة في نهاية السنة.',
+'تنسجم الممارسات المهنية الدامجة مع قناعاتي التربوية.',
+'توجد فجوة بين ما يُطلب مني في مجال الممارسات الدامجة وما يمكن تطبيقه فعليًا داخل القسم.',
+'أرى أن الممارسات التربوية الدامجة تفيد جميع تلاميذ القسم بدون استثناء.',
+'أستطيع التمييز بوضوح بين دوري في الدمج وأدوار باقي المتدخلين المعنيين به (دوري واضح ومستقل).',
+'يوجد بيني وبين المتدخلين المعنيين بالدمج في المؤسسة فهم متقارب لما تعنيه الممارسات التربوية الدامجة.',
+'تبدو الممارسات الدامجة المطلوبة مني بعيدة عن تكويني كأستاذ للتعليم الابتدائي.',
+'أملك دلائل وتوجيهات يمكنني الرجوع إليها في تطبيق الممارسات التربوية الدامجة.',
+'تتضارب انتظارات الأطراف المعنية بالدمج (مثل الأسرة والإدارة والمتدخلين المتخصصين) بخصوص ما ينبغي القيام به مع التلميذ.',
+'أشعر بأنني مجرد منفذ لما يُطلب مني في مجال الدمج أكثر من كوني فاعلًا فيه',
+'داخل قسمي، أمتلك هامشًا من الحرية يسمح لي بتكييف الطرائق والأنشطة حسب حاجات التلميذ.',
+'أشعر بالقدرة على تحليل حاجات التلميذ واختيار الممارسة الدامجة المناسبة له بناءً على هذا التحليل.',
+'أحدد بنفسي ما أحتاج إليه من معارف ومهارات لتطوير ممارساتي المهنية الدامجة، وأسعى إلى التكوين فيها.',
+'أشعر بأن اقتراحاتي وآرائي تؤخذ بعين الاعتبار من قبل بقية المتدخلين في الدمج.'];
+var EXPER=['في رأيك، هل أصبحت التربية الدامجة لفائدة التلاميذ في وضعية إعاقة ذهنية توجهًا رسميًا مستقرًا لا تراجع عنه في المغرب؟',
+'في تقديرك، هل أصبحت الممارسات التربوية الدامجة جزءًا ثابتا من عمل الأستاذ داخل القسم لا يمكن التراجع عنه؟',
+'أخيرًا، بناءً على تجربتك الميدانية مع التلاميذ في وضعية إعاقة ذهنية: إذا أُتيحت لك حرية الاختيار، فهل ستختار تدريسهم مرة أخرى؟'];
+
+var answers={}; var Q=[];
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+Q.push({type:'head',title:'القسم الأول: العبارات',
+  help:'ستقرأ عباراتٌ مرتبطة بـ<b class="strong">الإعاقة الذهنية</b>. رجاء، حدِّد إلى أيّ درجةٍ ترى أن كلّ عبارةٍ تنطبق على <b class="strong">الإعاقة الذهنية</b> دائماً وفي جميع الحالات، أي مهما اختلف الشخص أو السياق. <span class="danger">ما يهم هو أن تعبّروا بكل حرية عمّا يخطر ببالكم، وليست هناك إجابات صحيحة ولا خاطئة.</span> نريد رأيك كما هو اعتمادًا على خبرتك الشخصية. رجاءً لا تترك أي سطر دون إجابة.'});
+shuffle(TIC).forEach(function(it){ Q.push({type:'single',id:it[0],html:it[1],scale:SC_TIC,sec:'tic'}); });
+
+Q.push({type:'head',title:'الخبرة المهنية في التربية الدامجة'});
+Q.push({type:'single',id:'experience',html:'في إطار عملك المدرسي، أيٌّ من العبارات الآتية يصف خبرتك التدريسية مع التلاميذ في وضعية <b class="strong">إعاقة ذهنية</b> على نحو أدق؟',
+  options:[['<b class="strong">أدرّس حاليًا</b> تلميذًا واحدًا أو أكثر في وضعية إعاقة ذهنية في إطار التربية الدامجة.','current'],
+           ['<b class="strong">سبق لي تدريس</b> تلميذ واحد أو أكثر في وضعية إعاقة ذهنية في إطار التربية الدامجة، <b class="strong">لكنني لا أدرّسهم حاليًا</b>.','past'],
+           ['<b class="strong">لم يسبق لي</b> تدريس أي تلميذ في وضعية إعاقة ذهنية في إطار التربية الدامجة.','never']],
+  branch:true});
+
+Q.push({type:'head',title:'تفاصيل الخبرة',exp:true});
+Q.push({type:'single',exp:true,id:'seasons',html:'كم عدد المواسم الدراسية التي درّستَ/درّستِ فيها تلميذًا واحدًا أو أكثر في وضعية إعاقة ذهنية في إطار التربية الدامجة؟',
+  options:[['موسم دراسي واحد','1'],['من 2 إلى 4 مواسم','2'],['5 مواسم فأكثر','3']]});
+Q.push({type:'single',exp:true,id:'pupils',html:'إجمالًا، كم عدد التلاميذ في وضعية إعاقة ذهنية الذين درّستَ/درّستِهم في إطار التربية الدامجة؟',
+  options:[['تلميذ واحد','1'],['من 2 إلى 3 تلاميذ','2'],['من 4 إلى 6 تلاميذ','3'],['من 7 إلى 10 تلاميذ','4'],['أكثر من 10 تلاميذ','5']]});
+
+Q.push({type:'head',title:'القسم الثاني: الممارسات التربوية الدامجة',exp:true,
+  help:'نرجو منك تحديد درجة تطبيقك الفعلي لكل ممارسة من الممارسات الآتية: إذا كنت تدرّس حاليًا تلميذا أو أكثر في وضعية <b class="strong">إعاقة ذهنية</b>، فأجب بالاستناد إلى ممارستك خلال هذا الموسم الدراسي؛ إذا كنت لا تدرّسهم حاليًا، فأجب بالاستناد إلى آخر موسم دراسي درّست فيه تلميذًا في وضعية إعاقة ذهنية. ملاحظة: هذا ليس تقييما إداريا، بل مجرد استطلاع لتحديد الممارسات الدامجة الأكثر تطبيقا بين الأساتذة. <span class="danger">لا توجد إجابات صحيحة وأخرى خاطئة؛ المهم هو أن تعبر عن درجة ممارستك الفعلية لكل من هذه الممارسات.</span><br><br><b class="strong">جميع البنود الآتية تتعلق حصرًا بالتلميذ في وضعية إعاقة ذهنية؛ وكلمة «التلميذ» تعني دائمًا هذا التلميذ حصرًا.</b>'});
+function addBattery(prefix,arr,scale,divider){
+  if(divider) Q.push({type:'divider',exp:true});
+  arr.forEach(function(t,i){ Q.push({type:'single',exp:true,id:prefix+(i+1),html:t,scale:scale,sec:prefix}); });
+}
+addBattery('p1',PRAC1,SC_FREQ,false);
+addBattery('p2',PRAC2,SC_FREQ,true);
+addBattery('p3',PRAC3,SC_FREQ,true);
+addBattery('p4',PRAC4,SC_FREQ,true);
+
+Q.push({type:'head',title:'القسم الثالث: الحكم على الممارسات الدامجة',exp:true,
+  help:'نستطلع في هذا القسم وجهة نظر الأستاذ في الممارسات التربوية الدامجة. رجاء، حدد مدى انطباق كل عبارة من العبارات الآتية عليك شخصيًا.'});
+addBattery('j',JUDGE,SC_APPLY,false);
+
+Q.push({type:'head',title:'القسم الرابع: الحكم الشخصي على التجربة',exp:true});
+addBattery('e',EXPER,SC_YN5,false);
+
+Q.push({type:'head',title:'المعطيات العامة',help:'وأخيراً، بعض المعطيات العامة عنك.'});
+Q.push({type:'num',id:'age',html:'العمر (بالسنوات)',min:22,max:70,emsg:'اكتب عمراً بالأرقام بين 22 و70.'});
+Q.push({type:'single',id:'gender',html:'الجنس',options:[['ذكر','m'],['أنثى','f']]});
+Q.push({type:'num',id:'years',html:'إجمالي سنوات التدريس في التعليم الابتدائي إلى حدود اليوم (بالسنوات)',min:0,max:40,emsg:'اكتب عدداً بالأرقام بين 0 و40.',crossAge:true});
+Q.push({type:'single',id:'qualification',html:'المؤهل الدراسي الأعلى (اختر مؤهلاً واحداً فقط)',
+  options:[['البكالوريا','bac'],['الإجازة (أو ما يعادلها)','lic'],['الماستر (أو ما يعادله)','mas'],['الدكتوراه','doc']],other:'مؤهل آخر'});
+Q.push({type:'single',id:'work_area',html:'مجال العمل الحالي (اختر مجالاً واحداً فقط)',
+  options:[['مجال حضري','urban'],['مجال شبه حضري','semi'],['مجال قروي','rural']]});
+Q.push({type:'check',id:'cert',html:'هل تحمل شهادة جامعية أو دبلومًا متخصصًا في أيٍّ من المجالات الآتية؟ <span class="help">يمكنك اختيار أكثر من مجال — وإن اخترت «لا أملك» فلا تختر معه غيره.</span>',
+  options:[['التربية الدامجة','inc'],['الإعاقة بوجه عام','dis'],['الإعاقة الذهنية','idd'],['لا أملك أي تكوين أو شهادة ذات صلة','none']],neg:'none'});
+Q.push({type:'check',id:'inservice',html:'بعد التحاقك بسلك التعليم الابتدائي، هل استفدت من تكوين مستمر في أيٍّ من المجالات الآتية؟ <span class="help">يمكنك اختيار أكثر من مجال — وإن اخترت «لم أستفد» فلا تختر معه غيره.</span>',
+  options:[['التربية الدامجة','inc'],['الإعاقة بوجه عام','dis'],['الإعاقة الذهنية','idd'],['لم أستفد من أي تكوين مستمر ذي صلة','none']],neg:'none'});
+Q.push({type:'check',id:'relation',html:'خارج إطار عملك المدرسي، هل لديك علاقة أو تجربة شخصية مباشرة مع شخص أو أكثر في وضعية إعاقة ذهنية؟ <span class="help">يمكنك اختيار أكثر من مجال — وإن اخترت «ليست لي» فلا تختر معه غيره.</span>',
+  options:[['لا، ليست لي أي تجربة أو علاقة مباشرة','none'],['نعم، في إطار قرابة أسرية','fam'],['نعم، في الإطار الاجتماعي العام (أصدقاء/معارف...)','soc'],['نعم، في إطار تطوع أو عمل','vol']],neg:'none',other:'إطار آخر'});
+
+var form=document.getElementById('form');
+var pages=[]; var curPage=null;
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+
+Q.forEach(function(q,idx){
+  q._i=idx;
+  if(q.type==='head'){
+    curPage=el('div','page'); curPage.dataset.exp=q.exp?1:0; pages.push(curPage); form.appendChild(curPage);
+    var h=el('div','shead');
+    h.innerHTML='<h2>'+q.title+'</h2>'+(q.help?'<p>'+q.help+'</p>':'');
+    curPage.appendChild(h); q._el=h; q._page=pages.length-1; return;
+  }
+  if(q.type==='divider'){ var d=el('hr','divider'); curPage.appendChild(d); q._el=d; q._page=pages.length-1; return; }
+  var card=el('div','q'); card.id='card_'+q.id;
+  card.appendChild(el('div','qt',q.html));
+
+  if(q.type==='single'){
+    var opts=el('div','opts'); var list=q.scale?q.scale:q.options;
+    list.forEach(function(o){
+      var op=el('div','opt'); op.innerHTML='<span class="dot"></span><span class="lbl">'+o[0]+'</span>';
+      op.onclick=function(){
+        opts.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel')});
+        op.classList.add('sel'); answers[q.id]=o[1]; card.classList.remove('missing'); card.classList.add('answered');
+        if(q.other){ var ob=card.querySelector('.otherbox'); if(ob) ob.classList.remove('show'); }
+        save(); updateBranch(q); progress(); riseNext(card);
+      };
+      opts.appendChild(op);
+    });
+    card.appendChild(opts);
+    if(q.other){
+      var op2=el('div','opt'); op2.innerHTML='<span class="dot"></span><span class="lbl">'+q.other+'</span>';
+      var ob2=el('div','otherbox'); ob2.innerHTML='<input type="text" placeholder="حدّده">';
+      op2.onclick=function(){
+        opts.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel')});
+        op2.classList.add('sel'); answers[q.id]='other'; ob2.classList.add('show');
+        card.classList.add('answered');card.classList.remove('missing'); save(); progress();
+      };
+      opts.appendChild(op2);
+      ob2.querySelector('input').oninput=function(e){answers[q.id+'_other']=e.target.value;save();};
+      card.appendChild(ob2);
+    }
+  }
+  else if(q.type==='num'){
+    var inp=el('input'); inp.type='text'; inp.inputMode='numeric'; inp.id='in_'+q.id;
+    var er=el('div','err',q.emsg);
+    inp.oninput=function(){
+      var v=inp.value.trim(); answers[q.id]=v;
+      var ok=/^\d+$/.test(v)&&+v>=q.min&&+v<=q.max; var crossBad=false;
+      if(q.crossAge && ok && answers['age'] && /^\d+$/.test(answers['age']) && +v>(+answers['age']-22)) crossBad=true;
+      if(v===''){er.classList.remove('show');card.classList.remove('answered','missing');}
+      else if(!ok){er.textContent=q.emsg;er.classList.add('show');card.classList.remove('answered');}
+      else if(crossBad){er.textContent='سنوات التدريس لا يمكن أن تتجاوز عمرك ناقص 22.';er.classList.add('show');card.classList.remove('answered');}
+      else{er.classList.remove('show');card.classList.add('answered');card.classList.remove('missing');}
+      save(); progress();
+    };
+    card.appendChild(inp); card.appendChild(er);
+  }
+  else if(q.type==='check'){
+    var box=el('div','opts'); answers[q.id]=[];
+    q.options.forEach(function(o){
+      var op=el('div','opt sq'); op.dataset.val=o[1]; op.innerHTML='<span class="dot"></span><span class="lbl">'+o[0]+'</span>';
+      op.onclick=function(){
+        var arr=answers[q.id]||[]; var on=op.classList.toggle('sel');
+        if(q.neg && o[1]===q.neg && on){
+          box.querySelectorAll('.opt').forEach(function(x){ if(x!==op && x.classList.contains('sel')){x.classList.remove('sel');x.classList.add('flash');setTimeout(function(){x.classList.remove('flash')},900);} x.classList.toggle('disabled', x!==op); });
+          arr=[q.neg];
+        } else if(q.neg && o[1]===q.neg && !on){
+          box.querySelectorAll('.opt').forEach(function(x){x.classList.remove('disabled')}); arr=[];
+        } else {
+          if(on){ arr=arr.filter(function(z){return z!==q.neg}); var ne=box.querySelector('.opt[data-val="'+q.neg+'"]'); if(ne&&ne.classList.contains('sel')){ne.classList.remove('sel');ne.classList.add('flash');setTimeout(function(){ne.classList.remove('flash')},900);} arr.push(o[1]); }
+          else { arr=arr.filter(function(z){return z!==o[1]}); }
+        }
+        answers[q.id]=arr;
+        card.classList.toggle('answered',arr.length>0); if(arr.length)card.classList.remove('missing');
+        if(q.other){ ob.classList.toggle('show', arr.length>0 && arr.indexOf(q.neg)===-1); }
+        save(); progress();
+      };
+      box.appendChild(op);
+    });
+    card.appendChild(box);
+    if(q.other){ var ob=el('div','otherbox'); ob.innerHTML='<input type="text" placeholder="إن كان في إطار آخر، اذكره">';
+      ob.querySelector('input').oninput=function(e){answers[q.id+'_other']=e.target.value;save();}; card.appendChild(ob); }
+  }
+  curPage.appendChild(card); q._el=card; q._page=pages.length-1;
+});
+
+function isAnswered(q){
+  if(q.type==='check') return (answers[q.id]||[]).length>0;
+  if(q.type==='num'){var v=answers[q.id];return v&&/^\d+$/.test(v)&&+v>=q.min&&+v<=q.max;}
+  return answers[q.id]!=null && answers[q.id]!=='';
+}
+function pageRequired(i){ return Q.filter(function(q){ return q._page===i && (q.type==='single'||q.type==='num'||q.type==='check'); }); }
+function activeRequired(){
+  var exp = answers['experience'] && answers['experience']!=='never';
+  return Q.filter(function(q){ return (q.type==='single'||q.type==='num'||q.type==='check') && (!q.exp||exp); });
+}
+function pageIsExp(i){ return pages[i].dataset.exp==='1'; }
+function visiblePages(){
+  var exp = answers['experience'] && answers['experience']!=='never';
+  var v=[]; for(var i=0;i<pages.length;i++){ if(!pageIsExp(i)||exp) v.push(i); } return v;
+}
+var cur=0;
+function showPage(i){
+  cur=i;
+  pages.forEach(function(p,k){ p.classList.toggle('active',k===i); });
+  var vis=visiblePages(); var isLast = vis[vis.length-1]===i; var isFirst = vis[0]===i;
+  document.getElementById('prevBtn').style.visibility = isFirst?'hidden':'visible';
+  document.getElementById('nextBtn').textContent = isLast?'إرسال الإجابات':'التالي';
+  progress(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function firstMissing(i){ var req=pageRequired(i); for(var k=0;k<req.length;k++){ if(!isAnswered(req[k])) return req[k]; } return null; }
+function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('show')},2200); }
+function nextPage(){
+  var miss=firstMissing(cur);
+  if(miss){ miss._el.classList.add('flashq'); setTimeout(function(){miss._el.classList.remove('flashq')},1000);
+    miss._el.scrollIntoView({behavior:'smooth',block:'center'}); toast('رجاءً أجب هذا السؤال للمتابعة'); return; }
+  var vis=visiblePages(); var pos=vis.indexOf(cur);
+  if(pos===vis.length-1){ submitForm(); return; }
+  showPage(vis[pos+1]);
+}
+function prevPage(){ var vis=visiblePages(); var pos=vis.indexOf(cur); if(pos>0) showPage(vis[pos-1]); }
+
+function updateBranch(q){ progress(); }
+function riseNext(card){
+  setTimeout(function(){
+    var all=[].slice.call(pages[cur].querySelectorAll('.q'));
+    var pos=all.indexOf(card);
+    for(var k=pos+1;k<all.length;k++){ if(!all[k].classList.contains('answered')){ all[k].scrollIntoView({behavior:'smooth',block:'center'}); return; } }
+  },180);
+}
+function progress(){
+  var req=activeRequired(); var done=req.filter(isAnswered).length;
+  var p=req.length?Math.round(done/req.length*100):0;
+  document.querySelector('#bar > i').style.width=p+'%'; document.getElementById('pct').textContent=p+'%';
+}
+function save(){ try{localStorage.setItem('idd_form',JSON.stringify(answers));}catch(e){} }
+function load(){ try{var s=localStorage.getItem('idd_form'); if(s){answers=JSON.parse(s);restore();}}catch(e){} }
+function restore(){
+  Q.forEach(function(q){
+    if(q.type==='single'){
+      if(answers[q.id]==null) return;
+      var list=(q.scale||q.options.slice()); if(q.other) list=list.concat([[q.other,'other']]);
+      q._el.querySelectorAll('.opt').forEach(function(op,k){ if(list[k]&&list[k][1]===answers[q.id]){op.classList.add('sel');q._el.classList.add('answered');} });
+    } else if(q.type==='num'){ var inp=q._el.querySelector('input'); if(inp&&answers[q.id]){inp.value=answers[q.id];if(/^\d+$/.test(answers[q.id]))q._el.classList.add('answered');} }
+    else if(q.type==='check'){ var arr=answers[q.id]||[]; q._el.querySelectorAll('.opt').forEach(function(op){ if(arr.indexOf(op.dataset.val)>-1){op.classList.add('sel');q._el.classList.add('answered');} }); }
+  });
+}
+
+document.getElementById('nextBtn').onclick=nextPage;
+document.getElementById('prevBtn').onclick=prevPage;
+
+document.getElementById('agree').onclick=function(){
+  document.getElementById('consent').classList.add('hidden');
+  document.querySelector('.formwrap').classList.remove('hidden');
+  document.getElementById('bar').style.display='block'; document.getElementById('pct').style.display='block';
+  load(); showPage(0);
+};
+document.getElementById('decline').onclick=function(){
+  document.getElementById('consent').classList.add('hidden');
+  document.getElementById('declined').classList.remove('hidden'); window.scrollTo(0,0);
+};
+document.getElementById('back').onclick=function(){
+  document.getElementById('declined').classList.add('hidden');
+  document.getElementById('consent').classList.remove('hidden'); window.scrollTo(0,0);
+};
+
+function submitForm(){
+  var payload=Object.assign({},answers); payload._ts=new Date().toISOString();
+  if(SUBMIT_URL){
+    fetch(SUBMIT_URL,{method:'POST',body:JSON.stringify(payload)}).then(finish).catch(function(){alert('تعذّر الإرسال، تحقّق من الاتصال وأعد المحاولة.');});
+  } else {
+    var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='response_'+Date.now()+'.json'; a.click(); finish();
+  }
+}
+function finish(){ try{localStorage.removeItem('idd_form');}catch(e){} document.querySelector('.formwrap').classList.add('hidden'); document.getElementById('bar').style.display='none'; document.getElementById('pct').style.display='none'; document.getElementById('done').classList.remove('hidden'); window.scrollTo(0,0); }
+</script>
+</body>
+</html>
